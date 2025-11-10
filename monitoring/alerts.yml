@@ -1,0 +1,85 @@
+# Prometheus alerting rules for LiveSpeak
+
+groups:
+  - name: livespeak_alerts
+    interval: 30s
+    rules:
+      # High latency alert
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(asr_latency_ms_bucket[5m])) > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High ASR latency detected"
+          description: "95th percentile latency is {{ $value }}ms (threshold: 500ms)"
+
+      # Critical latency alert
+      - alert: CriticalLatency
+        expr: histogram_quantile(0.95, rate(asr_latency_ms_bucket[5m])) > 1000
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical ASR latency detected"
+          description: "95th percentile latency is {{ $value }}ms (threshold: 1000ms)"
+
+      # High error rate
+      - alert: HighErrorRate
+        expr: rate(asr_errors_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }} errors/sec"
+
+      # Service down
+      - alert: ServiceDown
+        expr: up{job="livespeak-asr"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LiveSpeak ASR service is down"
+          description: "The ASR service has been down for more than 1 minute"
+
+      # High GPU memory usage
+      - alert: HighGPUMemory
+        expr: system_gpu_memory_mb > 7000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High GPU memory usage"
+          description: "GPU memory usage is {{ $value }}MB (threshold: 7000MB)"
+
+      # High CPU usage
+      - alert: HighCPUUsage
+        expr: system_cpu_percent > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is {{ $value }}% (threshold: 90%)"
+
+      # Low throughput
+      - alert: LowThroughput
+        expr: rate(asr_requests_total[5m]) < 1
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "Low request throughput"
+          description: "Request rate is {{ $value }} req/sec"
+
+      # High RTF (Real-Time Factor)
+      - alert: HighRTF
+        expr: asr_rtf > 1.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Real-time factor exceeds 1.0"
+          description: "RTF is {{ $value }} (processing slower than real-time)"

@@ -1,0 +1,52 @@
+# Prometheus configuration for LiveSpeak
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'livespeak'
+    environment: 'production'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# Load rules once and periodically evaluate them
+rule_files:
+  - "alerts.yml"
+
+# Scrape configurations
+scrape_configs:
+  # LiveSpeak ASR Service
+  - job_name: 'livespeak-asr'
+    static_configs:
+      - targets: ['localhost:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Node Exporter (system metrics)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['localhost:9100']
+
+  # GPU metrics (if available)
+  - job_name: 'gpu'
+    static_configs:
+      - targets: ['localhost:9101']
+    scrape_interval: 5s
+
+  # Edge devices
+  - job_name: 'edge-devices'
+    static_configs:
+      - targets: 
+        - 'jetson-device:9102'
+        - 'coral-device:9103'
+    scrape_interval: 10s

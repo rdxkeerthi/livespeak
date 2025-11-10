@@ -1,0 +1,295 @@
+# LiveSpeak Configuration
+
+application:
+  name: "LiveSpeak"
+  version: "1.0.0"
+  environment: "development"
+  debug: true
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: true
+
+asr:
+  # Primary model selection
+  default_model: "whisper-medium"
+  fallback_model: "wav2vec2"
+  
+  # Model configurations
+  models:
+    whisper:
+      size: "medium"  # tiny, base, small, medium, large, large-v2, large-v3
+      device: "cuda"  # cpu, cuda
+      compute_type: "float16"  # float32, float16, int8
+      beam_size: 5
+      best_of: 5
+      temperature: 0.0
+      compression_ratio_threshold: 2.4
+      logprob_threshold: -1.0
+      no_speech_threshold: 0.6
+      
+    wav2vec2:
+      model_name: "facebook/wav2vec2-large-xlsr-53"
+      device: "cuda"
+      language_adapters: true
+      
+    deepspeech:
+      model_path: "models/deepspeech/model.pbmm"
+      scorer_path: "models/deepspeech/scorer.scorer"
+      beam_width: 500
+
+languages:
+  default: "en"
+  supported:
+    - code: "en"
+      name: "English"
+      model: "whisper-medium"
+    - code: "hi"
+      name: "Hindi"
+      model: "whisper-medium"
+    - code: "ta"
+      name: "Tamil"
+      model: "ai4bharat/indicwav2vec"
+    - code: "te"
+      name: "Telugu"
+      model: "ai4bharat/indicwav2vec"
+    - code: "ml"
+      name: "Malayalam"
+      model: "ai4bharat/indicwav2vec"
+    - code: "kn"
+      name: "Kannada"
+      model: "ai4bharat/indicwav2vec"
+    - code: "bn"
+      name: "Bengali"
+      model: "ai4bharat/indicwav2vec"
+    - code: "mr"
+      name: "Marathi"
+      model: "ai4bharat/indicwav2vec"
+  
+  # Code-mixing support
+  code_mixing:
+    enabled: true
+    primary_languages: ["hi", "en"]
+    detection_threshold: 0.7
+
+edge:
+  enabled: false
+  device: "cpu"  # cpu, cuda, jetson, coral, snapdragon
+  
+  # Device-specific configurations
+  devices:
+    jetson:
+      model_path: "models/edge/acoustic_model_jetson.trt"
+      precision: "fp16"
+      max_batch_size: 4
+      
+    coral:
+      model_path: "models/edge/acoustic_model_coral.tflite"
+      num_threads: 4
+      
+    snapdragon:
+      model_path: "models/edge/acoustic_model_snpe.dlc"
+      runtime: "DSP"  # CPU, GPU, DSP
+  
+  # Edge processing features
+  features:
+    vad_enabled: true
+    noise_suppression: true
+    acoustic_model: true
+    feature_extraction: true
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  chunk_duration_ms: 1000
+  format: "int16"
+  
+  # Audio preprocessing
+  preprocessing:
+    normalize: true
+    noise_reduction: true
+    vad_enabled: true
+    vad_aggressiveness: 3  # 0-3
+    
+  # Voice Activity Detection
+  vad:
+    frame_duration_ms: 30
+    padding_duration_ms: 300
+    ratio_threshold: 0.75
+
+performance:
+  max_latency_ms: 300
+  target_latency_ms: 250
+  batch_size: 8
+  max_concurrent_streams: 50
+  
+  # Optimization
+  optimization:
+    use_tensorrt: false
+    use_onnx: true
+    quantization: "int8"  # fp32, fp16, int8
+    enable_gpu: true
+    gpu_device_id: 0
+    mixed_precision: true
+
+communication:
+  # gRPC
+  grpc:
+    enabled: true
+    port: 50051
+    max_workers: 10
+    max_message_length: 4194304  # 4MB
+    
+  # MQTT
+  mqtt:
+    enabled: true
+    broker: "localhost"
+    port: 1883
+    keepalive: 60
+    qos: 1
+    topics:
+      audio_input: "livespeak/audio/input"
+      transcription_output: "livespeak/transcription/output"
+      
+  # WebSocket
+  websocket:
+    enabled: true
+    port: 8001
+    max_connections: 100
+    ping_interval: 30
+    ping_timeout: 10
+
+monitoring:
+  enabled: true
+  
+  # Prometheus
+  prometheus:
+    enabled: true
+    port: 9090
+    path: "/metrics"
+    
+  # Grafana
+  grafana:
+    enabled: true
+    port: 3001
+    
+  # Metrics to track
+  metrics:
+    - name: "latency"
+      type: "histogram"
+      buckets: [50, 100, 150, 200, 250, 300, 400, 500, 1000]
+    - name: "wer"
+      type: "gauge"
+    - name: "throughput"
+      type: "counter"
+    - name: "active_streams"
+      type: "gauge"
+    - name: "gpu_utilization"
+      type: "gauge"
+    - name: "cpu_utilization"
+      type: "gauge"
+    - name: "memory_usage"
+      type: "gauge"
+
+storage:
+  # Model cache
+  model_cache_dir: "models/cache"
+  
+  # Data directories
+  audio_upload_dir: "data/uploads"
+  transcription_output_dir: "data/transcriptions"
+  
+  # Database
+  database:
+    type: "sqlite"  # sqlite, postgresql, mongodb
+    path: "data/livespeak.db"
+    # For PostgreSQL/MongoDB
+    # host: "localhost"
+    # port: 5432
+    # name: "livespeak"
+    # user: "admin"
+    # password: "password"
+    
+  # Redis cache
+  redis:
+    enabled: true
+    host: "localhost"
+    port: 6379
+    db: 0
+    ttl: 3600
+
+features:
+  # Post-processing
+  punctuation: true
+  capitalization: true
+  profanity_filter: false
+  
+  # Advanced features
+  speaker_diarization: false
+  emotion_detection: false
+  language_detection: true
+  transliteration: true
+  translation: false
+  
+  # Noise handling
+  noise_suppression:
+    enabled: true
+    method: "spectral"  # spectral, wiener, rnnoise
+    strength: 0.8
+
+security:
+  api_key_required: false
+  # api_key: "your-api-key"
+  secret_key: "your-secret-key-change-in-production"
+  
+  # CORS
+  cors:
+    enabled: true
+    origins:
+      - "http://localhost:3000"
+      - "http://localhost:8000"
+    allow_credentials: true
+    allow_methods: ["GET", "POST", "PUT", "DELETE"]
+    allow_headers: ["*"]
+    
+  # Rate limiting
+  rate_limiting:
+    enabled: true
+    per_minute: 60
+    per_hour: 1000
+
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # File logging
+  file:
+    enabled: true
+    path: "logs/livespeak.log"
+    max_bytes: 10485760  # 10MB
+    backup_count: 5
+    
+  # Console logging
+  console:
+    enabled: true
+    colored: true
+
+deployment:
+  # Docker
+  docker:
+    image_name: "livespeak"
+    tag: "latest"
+    
+  # Kubernetes
+  kubernetes:
+    namespace: "livespeak"
+    replicas: 3
+    resources:
+      requests:
+        cpu: "1000m"
+        memory: "2Gi"
+      limits:
+        cpu: "4000m"
+        memory: "8Gi"

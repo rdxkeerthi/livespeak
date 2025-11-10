@@ -1,0 +1,190 @@
+{
+  "dashboard": {
+    "title": "LiveSpeak Performance Dashboard",
+    "tags": ["livespeak", "asr", "performance"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "ASR Latency (P50, P95, P99)",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(asr_latency_ms_bucket[5m]))",
+            "legendFormat": "P50"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(asr_latency_ms_bucket[5m]))",
+            "legendFormat": "P95"
+          },
+          {
+            "expr": "histogram_quantile(0.99, rate(asr_latency_ms_bucket[5m]))",
+            "legendFormat": "P99"
+          }
+        ],
+        "yaxes": [
+          {"label": "Latency (ms)", "format": "ms"}
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Request Rate",
+        "type": "graph",
+        "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "rate(asr_requests_total[1m])",
+            "legendFormat": "Requests/sec"
+          }
+        ],
+        "yaxes": [
+          {"label": "Requests/sec", "format": "reqps"}
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Real-Time Factor (RTF)",
+        "type": "gauge",
+        "gridPos": {"x": 0, "y": 8, "w": 6, "h": 6},
+        "targets": [
+          {
+            "expr": "asr_rtf",
+            "legendFormat": "RTF"
+          }
+        ],
+        "options": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": 0, "color": "green"},
+              {"value": 0.8, "color": "yellow"},
+              {"value": 1.0, "color": "red"}
+            ]
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Word Error Rate (WER)",
+        "type": "gauge",
+        "gridPos": {"x": 6, "y": 8, "w": 6, "h": 6},
+        "targets": [
+          {
+            "expr": "asr_wer_percent",
+            "legendFormat": "WER %"
+          }
+        ],
+        "options": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": 0, "color": "green"},
+              {"value": 5, "color": "yellow"},
+              {"value": 10, "color": "red"}
+            ]
+          }
+        }
+      },
+      {
+        "id": 5,
+        "title": "Active Streams",
+        "type": "stat",
+        "gridPos": {"x": 12, "y": 8, "w": 6, "h": 6},
+        "targets": [
+          {
+            "expr": "asr_active_streams",
+            "legendFormat": "Active Streams"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Error Rate",
+        "type": "graph",
+        "gridPos": {"x": 18, "y": 8, "w": 6, "h": 6},
+        "targets": [
+          {
+            "expr": "rate(asr_errors_total[5m])",
+            "legendFormat": "Errors/sec"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "CPU Usage",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 14, "w": 8, "h": 6},
+        "targets": [
+          {
+            "expr": "system_cpu_percent",
+            "legendFormat": "CPU %"
+          }
+        ],
+        "yaxes": [
+          {"label": "CPU %", "format": "percent", "max": 100}
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Memory Usage",
+        "type": "graph",
+        "gridPos": {"x": 8, "y": 14, "w": 8, "h": 6},
+        "targets": [
+          {
+            "expr": "system_memory_mb",
+            "legendFormat": "Memory (MB)"
+          }
+        ],
+        "yaxes": [
+          {"label": "Memory (MB)", "format": "decmbytes"}
+        ]
+      },
+      {
+        "id": 9,
+        "title": "GPU Utilization",
+        "type": "graph",
+        "gridPos": {"x": 16, "y": 14, "w": 8, "h": 6},
+        "targets": [
+          {
+            "expr": "system_gpu_percent",
+            "legendFormat": "GPU %"
+          },
+          {
+            "expr": "system_gpu_memory_mb / 1024",
+            "legendFormat": "GPU Memory (GB)"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Throughput (Audio Processed)",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 20, "w": 12, "h": 6},
+        "targets": [
+          {
+            "expr": "rate(asr_throughput_total[5m])",
+            "legendFormat": "Audio seconds/sec"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "Latency Distribution",
+        "type": "heatmap",
+        "gridPos": {"x": 12, "y": 20, "w": 12, "h": 6},
+        "targets": [
+          {
+            "expr": "rate(asr_latency_ms_bucket[5m])",
+            "format": "heatmap"
+          }
+        ]
+      }
+    ],
+    "refresh": "10s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    }
+  }
+}
